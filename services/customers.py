@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from db import async_session
 from db.models import Customer
@@ -20,6 +20,40 @@ async def get_customer_by_phone(phone: str) -> Optional[Customer]:
             select(Customer).where(Customer.phone == phone)
         )
         return result.scalar_one_or_none()
+
+
+async def find_or_create_for_order(
+    *, phone: str, full_name: str, language: str = "uz"
+) -> tuple[Customer, bool]:
+    """Find a customer by phone, or create a minimal one (admin /neworder).
+
+    Customers created by an admin haven't registered via the bot yet, so they
+    have no real telegram_id. We assign a synthetic negative id; when the
+    person later registers, ``upsert_customer`` matches on phone and replaces
+    the id with the real telegram_id.
+    """
+    async with async_session() as session:
+        existing = (
+            await session.execute(select(Customer).where(Customer.phone == phone))
+        ).scalar_one_or_none()
+        if existing is not None:
+            return existing, False
+
+        min_id = (
+            await session.execute(select(func.min(Customer.telegram_id)))
+        ).scalar_one()
+        synthetic_id = min(min_id or 0, 0) - 1
+
+        customer = Customer(
+            telegram_id=synthetic_id,
+            phone=phone,
+            full_name=full_name,
+            language=language,
+        )
+        session.add(customer)
+        await session.commit()
+        await session.refresh(customer)
+        return customer, True
 
 
 async def set_language(telegram_id: int, language: str) -> None:
