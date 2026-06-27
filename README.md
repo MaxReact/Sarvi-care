@@ -39,7 +39,7 @@ python main.py
 - **Phase 1 (tayyor):** config + DB modellar + migratsiya + mijoz roʻyxatdan
   oʻtish boti (uz/ru).
 - **Phase 2 (tayyor):** admin buyurtma komandalar + passport limit logikasi.
-- Phase 3: postlar + rassilka (segmentlar + rate limit).
+- **Phase 3 (tayyor):** postlar + rassilka (segmentlar + rate limit + buy button).
 - Phase 4: Mini App (post yaratish, rassilka, hisobot dashboard, mijozlar bazasi).
 
 ## Phase 2 — admin komandalar (faqat ADMIN_IDS)
@@ -67,15 +67,29 @@ Buyurtmalar:
   - `rolling_30`: oxirgi 30 kun.
 - `passport_remaining` = `limit_uzs − passport_used`.
 
+## Phase 3 — postlar + rassilka (faqat ADMIN_IDS)
+- `/newpost` — bosqichli post yaratish: media (rasm/ovoz/video/yumaloq video) yoki
+  matn → buy button on/off (+ matn) → til (uz/ru/both). **Faqat Telegram
+  `file_id` saqlanadi, fayl emas.**
+- `/posts` — postlar roʻyxati.
+- `/broadcast` — post tanlash → segment tanlash → yuborish:
+  - **Hammaga**, **Oxirgi 30 kun**, **Eng eski 200**, **Faqat uz**, **Faqat ru**.
+  - Rate limit (~20 msg/sek), `sent_count` / `failed_count` yoziladi.
+  - Buy button URL: `https://t.me/OWNER_USERNAME?text=<urlencoded>` — har mijozga
+    oʻz tilida tayyor matn bilan.
+  - Sintetik (admin yaratgan, hali roʻyxatdan oʻtmagan) mijozlar yuborishdan
+    chiqarib tashlanadi.
+
 ## Demolar (Telegramsiz koʻrsatish)
 ```bash
 python -m scripts.demo_registration   # Phase 1: roʻyxatdan oʻtish
 python -m scripts.demo_orders         # Phase 2: buyurtma + limit oqimi
+python -m scripts.demo_broadcast      # Phase 3: post + rassilka
 ```
 
 ## Testlar
 ```bash
-pytest        # 38 ta test (telefon, upsert, registratsiya FSM, limit, buyurtma oqimi)
+pytest        # 46 ta test (telefon, upsert, FSM, limit, buyurtma, post, rassilka)
 ```
 
 ## Phase 1 — mijoz roʻyxatdan oʻtish oqimi

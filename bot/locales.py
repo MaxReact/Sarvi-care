@@ -94,6 +94,15 @@ TEXTS = {
         "uz": "Assalomu alaykum! Sarvi Care'ga xush kelibsiz 💄",
         "ru": "Здравствуйте! Добро пожаловать в Sarvi Care 💄",
     },
+    # --- broadcast buy button ---
+    "buy_default_label": {
+        "uz": "🛍 Buyurtma qilmoqchiman",
+        "ru": "🛍 Хочу заказать",
+    },
+    "buy_prefill": {
+        "uz": "Assalomu alaykum! Men buyurtma qilmoqchiman.",
+        "ru": "Здравствуйте! Я хочу сделать заказ.",
+    },
 }
 
 

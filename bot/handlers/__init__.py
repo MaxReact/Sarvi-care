@@ -1,6 +1,6 @@
 from aiogram import Router
 
-from . import orders, passports, registration
+from . import orders, passports, posts, registration
 
 
 def setup_routers() -> Router:
@@ -9,6 +9,7 @@ def setup_routers() -> Router:
     # then customer registration (catch-all FSM).
     root.include_router(orders.router)
     root.include_router(passports.router)
+    root.include_router(posts.router)
     root.include_router(registration.router)
     return root
 
